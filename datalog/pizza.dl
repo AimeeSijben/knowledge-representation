@@ -269,7 +269,7 @@ containsSeafood(p) :-
 
 .decl ingredientAllergen(ingredient:symbol, allergen:symbol)    //create a relation called ingredientAllergen that takes two arguments
 ingredientAllergen(i, a) :-                                     //then ingredient i has allergen a
-    containsAllergen(a)                                         //if ingredient i contains allergen a,
+    containsAllergen(i, a)                                      //if ingredient i contains allergen a,
 
 ingredientAllergen(i, a) :-                                     //then ingredient i contains allergen a 
     subClassOf(i, c),                                           //if ingredient i is a subclass of category c
@@ -300,8 +300,8 @@ ingredientSpiciness(i, s) :-
 
 .decl pizzaSpiciness(pizza:symbol, level:symbol)
 pizzaSpiciness(p, s) :-
-    hasIngredient(p, i)
-    ingredientSpiciness(i, s)
+    hasIngredient(p, i),
+    ingredientSpiciness(i, s).
 .output pizzaSpiciness
 
 .decl spicy(pizza:symbol)
@@ -329,13 +329,18 @@ vegetarian(p) :-
     !containsSeafood(p).
 .output vegetarian
 
+.decl vegetarianNotVegan(pizza:symbol)
 //2.6 vegan pizzas
 .decl vegan(pizza:symbol) 
 vegan(p) :-
     vegetarian(p),
-    !containsMeat(p),
-    !containsAllergen(p).
+    !containsDairy(p)
 .output vegan
+
+.decl vegetarianNotVegan(p) :-
+    vegetarian(p),
+    !vegan(p).
+.output vegetarianNotVegan
 
 //2.7 dairyFree pizzas
 .decl dairyFree(pizza:symbol)
@@ -344,4 +349,3 @@ dairyFree(p) :-
     !containsDairy(p).
 .output dairyFree
 
-//2.8 
