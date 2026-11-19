@@ -20,7 +20,9 @@ subClass("TonnoPizza", "NamedPizza").
 subClass("BBQChickenPizza", "NamedPizza").
 subClass("Calzone", "NamedPizza").
 
-subClass("StandardBase", "PizzaBase").
+subClass("SoftBase", "PizzaBase").
+subClass("ThinCrispyBase", "PizzaBase").
+subClass("ThickBase", "PizzaBase").
 
 subClass("Dough", "Ingredient").
 
@@ -84,18 +86,27 @@ subClass("Cashew", "NutTopping").
 
 //1.2 ingredients of each pizza
 .decl hasTopping(pizza:symbol, topping:symbol)
-.decl hasSauce(pizza:symbol, sauce:symbol)
+
 .decl hasBase(pizza:symbol, base:symbol)
 .decl baseContains(base:symbol, ingredient:symbol)
 
-baseContains("StandardBase", "Dough").
-hasBase(p, "StandardBase") :-                       //then p has base standardbase
-    pizza(p).                                       // if p is a pizza
+baseContains("SoftBase", "Dough").
+baseContains("ThinCrispyBase", "Dough").
+baseContains("ThickBase", "Dough").
 
 hasIngredient(p, i) :-                              //then p has ingredient i
     hasBase(p, b),                                  //if p has base b
     baseContains(b, i).                             //ans base b contains ingredient i
 
+.decl hasStyle(pizza:symbol, style:symbol)
+.decl styleBase(style:symbol, base"symbol)
+
+styleBase("Neapolitan", "SoftBase").
+styleBase("Roman", "ThinCrispyBase").
+styleBase("Sicilian", "ThickBase").
+
+
+.decl hasSauce(pizza:symbol, sauce:symbol)
 //Margherita
 hasSauce("Margherita", "TomatoSauce").
 hasTopping("Margherita", "Mozzarella").
@@ -105,6 +116,8 @@ hasTopping("Margherita", "Basil").
 hasSauce("Marinara", "TomatoSauce").
 hasTopping("Marinara", "Garlic").
 hasTopping("Marinara", "Oregano").
+hasStyle("Marinara", "Neapolitan").
+
 
 //QuattroFormaggi
 hasSauce("QuattroFormaggi", "TomatoSauce").
@@ -154,6 +167,7 @@ hasTopping("Capricciosa", "Ham").
 hasTopping("Capricciosa", "Mushroom").
 hasTopping("Capricciosa", "Artichoke").
 hasTopping("Capricciosa", "BlackOlive").
+hasStyle("Capriccosa", "Roman")
 
 //QuattroStagioni
 hasSauce("QuattroStagioni", "TomatoSauce").
@@ -169,6 +183,8 @@ hasTopping("SeafoodPizza", "Shrimp").
 hasTopping("SeafoodPizza", "Tuna").
 hasTopping("SeafoodPizza", "Anchovy").
 hasTopping("SeafoodPizza", "Garlic").
+hasStyle("SeafoodPizza", "Sicilian")
+
 
 //TonnoPizza
 hasSauce("TonnoPizza", "TomatoSauce").
@@ -213,6 +229,7 @@ containsAllergen("Gorgonzola", "Dairy").
 containsAllergen("Parmesan", "Dairy").
 containsAllergen("Ricotta", "Dairy").
 containsAllergen("Pesto", "Dairy").
+containsAllergen("Pesto", "Cashew").
 containsAllergen("Dough", "Gluten").
 containsAllergen("NutTopping", "Nuts").
 containsAllergen("SeafoodTopping", "Fish").
@@ -265,11 +282,16 @@ containsSeafood(p) :-
     containsCategory(p, "SeafoodTopping").
  .output containsSeafood
 
+//infer x as ingredient of z through y
+hasIngredient(x, z) :-
+    hasIngredient(x, y),
+    hasIngredient(y, z).
+
 //infer allergens from ingredients
 
 .decl ingredientAllergen(ingredient:symbol, allergen:symbol)    //create a relation called ingredientAllergen that takes two arguments
 ingredientAllergen(i, a) :-                                     //then ingredient i has allergen a
-    containsAllergen(i, a)                                      //if ingredient i contains allergen a,
+    containsAllergen(i, a).                                      //if ingredient i contains allergen a,
 
 ingredientAllergen(i, a) :-                                     //then ingredient i contains allergen a 
     subClassOf(i, c),                                           //if ingredient i is a subclass of category c
@@ -287,6 +309,23 @@ pizzaAllergen(p, a) :-                                          //then p contain
 containsDairy(p) :-                                             //then pizza contains dairy
     pizzaAllergen(p, "Dairy").                                  //if p contains allergen "Dairy"
 .output containsDairy
+
+//infer a pizza's base from its style
+hasBase(p, b) :-
+    hasStyle(p, s),
+    styleBase(s, b).
+
+//infer ingredients contained in the base
+hasIngredient(p, i) :-
+    hasBase(p, b),
+    baseContains(b, i).
+.output hasBase
+
+//cooking methods
+.decl cookedBy(pizza:symbol, method:symbol)
+cookedBy(p, "ElectricOven") :-
+    hasStyle(p, "Sicilian").
+.output cookedBy
 
 //2.3 spicy pizzas
 
@@ -330,11 +369,16 @@ vegetarian(p) :-
 .output vegetarian
 
 .decl vegetarianNotVegan(pizza:symbol)
+vegetarianNotVegan(p) :-
+    vegetarian(p),
+    !vegan(p).
+.output vegetarianNotVegan
+
 //2.6 vegan pizzas
 .decl vegan(pizza:symbol) 
 vegan(p) :-
     vegetarian(p),
-    !containsDairy(p)
+    !containsDairy(p).
 .output vegan
 
 .decl vegetarianNotVegan(p) :-
