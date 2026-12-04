@@ -99,7 +99,7 @@ hasIngredient(p, i) :-                              //then p has ingredient i
     baseContains(b, i).                             //ans base b contains ingredient i
 
 .decl hasStyle(pizza:symbol, style:symbol)
-.decl styleBase(style:symbol, base"symbol)
+.decl styleBase(style:symbol, base:symbol)
 
 styleBase("Neapolitan", "SoftBase").
 styleBase("Roman", "ThinCrispyBase").
@@ -167,7 +167,7 @@ hasTopping("Capricciosa", "Ham").
 hasTopping("Capricciosa", "Mushroom").
 hasTopping("Capricciosa", "Artichoke").
 hasTopping("Capricciosa", "BlackOlive").
-hasStyle("Capriccosa", "Roman")
+hasStyle("Capricciosa", "Roman").
 
 //QuattroStagioni
 hasSauce("QuattroStagioni", "TomatoSauce").
@@ -183,7 +183,7 @@ hasTopping("SeafoodPizza", "Shrimp").
 hasTopping("SeafoodPizza", "Tuna").
 hasTopping("SeafoodPizza", "Anchovy").
 hasTopping("SeafoodPizza", "Garlic").
-hasStyle("SeafoodPizza", "Sicilian")
+hasStyle("SeafoodPizza", "Sicilian").
 
 
 //TonnoPizza
@@ -380,11 +380,6 @@ vegan(p) :-
     vegetarian(p),
     !containsDairy(p).
 .output vegan
-
-.decl vegetarianNotVegan(p) :-
-    vegetarian(p),
-    !vegan(p).
-.output vegetarianNotVegan
 
 //2.7 dairyFree pizzas
 .decl dairyFree(pizza:symbol)
