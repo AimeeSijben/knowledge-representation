@@ -99,19 +99,11 @@ containsToppingCategory(p, c) :- hasTopping(p, c).
 .decl hasBase(pizza:symbol, base:symbol)
 .decl baseContains(base:symbol, ingredient:symbol)
 
+.decl hasStyle(pizza:symbol, style:symbol)
+baseContains("PizzaBase", "Dough").
 baseContains("SoftBase", "Dough").
 baseContains("ThinCrispyBase", "Dough").
 baseContains("ThickBase", "Dough").
-
-hasIngredient(p, i) :- hasBase(p, b), baseContains(b, i).                         
-
-.decl hasStyle(pizza:symbol, style:symbol)
-
-hasStyle("Margherita", "Neapolitan").
-hasStyle("Marinara", "Neapolitan").
-hasStyle("Capricciosa", "Roman").
-hasStyle("SeafoodPizza", "Sicilian").
-hasStyle("PlantPizza", "Roman").
 
 .decl styleBase(style:symbol, base:symbol)
 
@@ -130,6 +122,7 @@ sauceContains("Pesto", "Parmesan").
 hasSauce("Margherita", "TomatoSauce").
 hasTopping("Margherita", "Mozzarella").
 hasTopping("Margherita", "Basil").
+hasStyle("Margherita", "Neapolitan").
 
 //Marinara
 hasSauce("Marinara", "TomatoSauce").
@@ -275,9 +268,11 @@ subClassOf(x,z) :-
 .decl hasIngredient(pizza:symbol, ingredient:symbol)
 hasIngredient(p, i) :- hasTopping(p, i).
 hasIngredient(p, i) :- hasSauce(p, i).
+hasIngredient(p, i) :- sauceContains(s, i).
 
 .decl containsCategory(pizza:symbol, category:symbol)
 containsCategory(p, c) :-
+    pizza(p),
     hasIngredient(p, i),
     subClassOf(i, c).
 .output containsCategory
@@ -347,18 +342,31 @@ containsDairy(p) :- pizzaAllergen(p, "Dairy").                                  
 .decl glutenFree(pizza:symbol)
 glutenFree(p) :-
     pizza(p),
-    !containsAllergen(p, "Gluten").
+    !pizzaAllergen(p, "Gluten").
 .output glutenFree
 
-//infer a pizza's base from its style
+// Infer a pizza base from its style
 hasBase(p, b) :-
     hasStyle(p, s),
     styleBase(s, b).
 
-//infer ingredients contained in the base
-hasIngredient(p, i) :-
-    hasBase(p, b),
-    baseContains(b, i).
+// Determine if a specific base is known
+.decl hasKnownBase(pizza:symbol)
+
+hasKnownBase(p) :-
+    hasStyle(p, s),
+    styleBase(s, b).
+
+// Assign a no name base if base is unknown
+hasBase(p, "PizzaBase") :-
+    pizza(p),
+    !hasKnownBase(p).
+
+// Include the base as an ingredient
+hasIngredient(p, b) :- hasBase(p, b).
+
+// Include the ingredients of the base
+hasIngredient(b, i) :- baseContains(b, i).
 .output hasBase
 
 //cooking methods
@@ -385,6 +393,7 @@ ingredientSpiciness(i, s) :-
 
 .decl pizzaSpiciness(pizza:symbol, level:symbol)
 pizzaSpiciness(p, s) :-
+    pizza(p),
     hasIngredient(p, i),
     ingredientSpiciness(i, s).
 .output pizzaSpiciness
@@ -392,7 +401,7 @@ pizzaSpiciness(p, s) :-
 .decl spicy(pizza:symbol)
 spicy(p) :-
     pizza(p),
-    spicinessLevel(p, "Hot").
+    pizzaSpiciness(p, "Hot").
 .output spicy
 
 .decl mild(pizza:symbol)
@@ -455,5 +464,5 @@ preventsVegan(p, i) :-
 preventsVegan(p, i) :-
     pizza(p),
     hasIngredient(p, i),
-    subClassOf(i, "Dairy").
+    ingredientAllergen(i, "Dairy").
 .output preventsVegan
